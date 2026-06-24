@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Склад газоблока</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --danger: #dc2626;
+    --warning: #f59e0b;
+    --success: #16a34a;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --radius: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--gray-100); color: var(--gray-800); font-size: 14px; min-height: 100vh; }
+
+  /* ── Layout ── */
+  #app { display: flex; flex-direction: column; min-height: 100vh; }
+  header { background: white; border-bottom: 1px solid var(--gray-200); padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+  .logo { font-weight: 700; font-size: 16px; color: var(--gray-900); }
+  .logo span { color: var(--primary); }
+  .user-badge { display: flex; align-items: center; gap: 10px; }
+  .role-label { font-size: 12px; color: var(--gray-600); background: var(--gray-100); padding: 3px 10px; border-radius: 20px; }
+  .btn-link { background: none; border: none; color: var(--primary); cursor: pointer; font-size: 13px; text-decoration: underline; }
+
+  nav { background: white; border-bottom: 1px solid var(--gray-200); padding: 0 24px; display: flex; gap: 4px; }
+  nav button { background: none; border: none; border-bottom: 2px solid transparent; padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--gray-600); transition: all .15s; white-space: nowrap; }
+  nav button:hover { color: var(--gray-900); }
+  nav button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  main { flex: 1; padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+  /* ── Cards ── */
+  .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; margin-bottom: 20px; }
+  .card-title { font-size: 16px; font-weight: 600; color: var(--gray-900); margin-bottom: 20px; }
+
+  /* ── Forms ── */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+  .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.span-2 { grid-column: span 2; }
+  .form-group.span-3 { grid-column: span 3; }
+  label { font-size: 12px; font-weight: 500; color: var(--gray-700); }
+  input, select, textarea { border: 1px solid var(--gray-300); border-radius: 6px; padding: 8px 10px; font-size: 14px; width: 100%; color: var(--gray-800); background: white; transition: border-color .15s; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+  input[readonly] { background: var(--gray-50); color: var(--gray-600); }
+
+  /* ── Buttons ── */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: white; color: var(--gray-700); border: 1px solid var(--gray-300); }
+  .btn-secondary:hover { background: var(--gray-50); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--gray-50); text-align: left; padding: 10px 12px; font-weight: 600; color: var(--gray-700); border-bottom: 1px solid var(--gray-200); white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--gray-100); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--gray-50); }
+
+  /* ── Login screen ── */
+  #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+  .login-box { background: white; border-radius: 12px; padding: 40px; width: 100%; max-width: 420px; box-shadow: var(--shadow-md); }
+  .login-box h1 { font-size: 22px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+  .login-box p { color: var(--gray-600); margin-bottom: 28px; font-size: 13px; }
+  .role-btn { width: 100%; text-align: left; background: white; border: 1px solid var(--gray-200); border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; cursor: pointer; transition: all .15s; }
+  .role-btn:hover { border-color: var(--primary); background: #eff6ff; }
+  .role-btn .role-name { font-weight: 600; color: var(--gray-900); font-size: 14px; }
+  .role-btn .role-desc { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+
+  /* ── Alert ── */
+  .alert { padding: 12px 16px; border-radius: 6px; font-size: 13px; margin-bottom: 16px; }
+  .alert-warning { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+  .alert-success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+  .alert-error { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+  .alert-info { background: #eff6ff; border: 1px solid #93c5fd; color: #1e40af; }
+
+  /* ── Stock grid ── */
+  .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .stock-cell { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 14px; text-align: center; }
+  .stock-cell .sc-size { font-size: 20px; font-weight: 700; color: var(--primary); }
+  .stock-cell .sc-cat { font-size: 11px; color: var(--gray-500); margin-bottom: 8px; }
+  .stock-cell .sc-vol { font-size: 15px; font-weight: 600; color: var(--gray-800); }
+  .stock-cell .sc-unit { font-size: 11px; color: var(--gray-400); }
+  .stock-cell.low { border-color: #fca5a5; background: #fef2f2; }
+
+  /* ── Summary stats ── */
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .stat-card { background: white; border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .stat-card .s-label { font-size: 11px; color: var(--gray-500); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+  .stat-card .s-value { font-size: 22px; font-weight: 700; color: var(--gray-900); }
+  .stat-card .s-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-green { background: #dcfce7; color: #166534; }
+  .badge-yellow { background: #fef9c3; color: #854d0e; }
+  .badge-red { background: #fee2e2; color: #991b1b; }
+  .badge-gray { background: var(--gray-100); color: var(--gray-600); }
+
+  /* ── Filters ── */
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: flex-end; }
+  .filters .form-group { flex: 1; min-width: 140px; margin: 0; }
+
+  /* ── Divider ── */
+  .section-divider { border: none; border-top: 1px solid var(--gray-200); margin: 20px 0; }
+
+  /* ── Form actions ── */
+  .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--gray-200); }
+
+  /* ── Inline row items (for outgoing form) ── */
+  .line-items { border: 1px solid var(--gray-200); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+  .line-item-row { display: grid; grid-template-columns: 1fr 1fr 1fr 80px 32px; gap: 0; border-bottom: 1px solid var(--gray-200); }
+  .line-item-row:last-child { border-bottom: none; }
+  .line-item-row input, .line-item-row select { border: none; border-radius: 0; border-right: 1px solid var(--gray-200); }
+  .line-item-row input:last-of-type, .line-item-row select:last-of-type { border-right: none; }
+  .li-remove { display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: var(--gray-400); font-size: 16px; }
+  .li-remove:hover { color: var(--danger); }
+
+  /* ── Tabs within card ── */
+  .card-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--gray-200); margin: -24px -24px 20px; padding: 0 24px; }
+  .card-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 12px 16px; cursor: pointer; font-size: 13px; color: var(--gray-600); }
+  .card-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  /* ── Misc ── */
+  .empty-state { text-align: center; color: var(--gray-400); padding: 40px; font-size: 14px; }
+  .mt-16 { margin-top: 16px; }
+  .text-right { text-align: right; }
+  .text-mono { font-family: monospace; }
+  .font-bold { font-weight: 600; }
+
+  @media (max-width: 600px) {
+    main { padding: 12px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .form-group.span-2, .form-grid .form-group.span-3 { grid-column: 1; }
+    nav { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <h1>🏭 Склад газоблока</h1>
+    <p>Выберите свою роль для входа в систему</p>
+    <button class="role-btn" onclick="login('accountant')">
+      <div class="role-name">Бухгалтер по производству</div>
+      <div class="role-desc">Ввод прихода со склада</div>
+    </button>
+    <button class="role-btn" onclick="login('storekeeper')">
+      <div class="role-name">Завсклад</div>
+      <div class="role-desc">Ввод отгрузки со склада</div>
+    </button>
+    <button class="role-btn" onclick="login('director')">
+      <div class="role-name">Директор</div>
+      <div class="role-desc">Остатки, история, финансы — все заводы</div>
+    </button>
+    <button class="role-btn" onclick="login('sales')">
+      <div class="role-name">Отдел продаж</div>
+      <div class="role-desc">Просмотр остатков и истории отгрузок</div>
+    </button>
+    <button class="role-btn" onclick="login('accounting')">
+      <div class="role-name">Бухгалтерия</div>
+      <div class="role-desc">Просмотр финансового свода</div>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+  <header>
+    <div class="logo">Склад <span>газоблока</span></div>
+    <div class="user-badge">
+      <span class="role-label" id="header-role"></span>
+      <button class="btn-link" onclick="logout()">Выйти</button>
+    </div>
+  </header>
+  <nav id="main-nav"></nav>
+  <main id="main-content"></main>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA LAYER
+// ══════════════════════════════════════════
+
+const SIZES = [100, 150, 200, 250, 300, 350, 400];
+const CATEGORIES = ['1КАТ', '2КАТ', '3КАТ', 'Брак'];
+const FORM_VOLUME = 3.024; // м³ per form — editable in settings
+const PLANT_ID = 'gazoblock';
+const PLANT_NAME = 'Завод газоблока';
+
+function getData(key, def = []) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; }
+}
+function setData(key, val) {
+  localStorage.setItem(key, JSON.stringify(val));
+}
+
+function getSettings() {
+  return getData('settings', { formVolume: FORM_VOLUME });
+}
+function saveSettings(s) {
+  setData('settings', s);
+}
+
+function getIncoming() { return getData('incoming'); }
+function getOutgoing() { return getData('outgoing'); }
+
+function addIncoming(rec) {
+  const arr = getIncoming();
+  rec.id = Date.now() + Math.random();
+  rec.plant_id = PLANT_ID;
+  rec.created_at = new Date().toISOString();
+  arr.push(rec);
+  setData('incoming', arr);
+  return rec;
+}
+function addOutgoing(rec) {
+  const arr = getOutgoing();
+  rec.id = Date.now() + Math.random();
+  rec.plant_id = PLANT_ID;
+  rec.created_at = new Date().toISOString();
+  arr.push(rec);
+  setData('outgoing', arr);
+  return rec;
+}
+function deleteIncoming(id) {
+  setData('incoming', getIncoming().filter(r => r.id !== id));
+}
+function deleteOutgoing(id) {
+  setData('outgoing', getOutgoing().filter(r => r.id !== id));
+}
+
+// Stock = Σ incoming - Σ outgoing per size+category
+function getStock() {
+  const stock = {};
+  const key = (size, cat) => `${size}_${cat}`;
+  for (const r of getIncoming()) {
+    // Support both old single-line records and new multi-line records
+    if (r.lines && r.lines.length) {
+      for (const line of r.lines) {
+        const k = key(line.size, line.category);
+        stock[k] = (stock[k] || 0) + Number(line.volume);
+      }
+    } else if (r.size && r.category) {
+      const k = key(r.size, r.category);
+      stock[k] = (stock[k] || 0) + Number(r.volume);
+    }
+  }
+  for (const r of getOutgoing()) {
+    for (const line of (r.lines || [])) {
+      const k = key(line.size, line.category);
+      stock[k] = (stock[k] || 0) - Number(line.volume);
+    }
+  }
+  return stock;
+}
+
+function getStockForSizeCat(size, cat) {
+  const stock = getStock();
+  return stock[`${size}_${cat}`] || 0;
+}
+
+function formatNum(n, dec = 3) {
+  return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('ru-RU');
+}
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+
+const ROLES = {
+  accountant:  { name: 'Бухгалтер по производству', tabs: ['incoming'] },
+  storekeeper: { name: 'Завсклад',                  tabs: ['outgoing'] },
+  director:    { name: 'Директор',                  tabs: ['dashboard', 'incoming', 'outgoing', 'settings'] },
+  sales:       { name: 'Отдел продаж',              tabs: ['dashboard'] },
+  accounting:  { name: 'Бухгалтерия',               tabs: ['dashboard'] },
+};
+
+let currentRole = null;
+
+function login(role) {
+  currentRole = role;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('header-role').textContent = ROLES[role].name;
+  renderNav();
+  showTab(ROLES[role].tabs[0]);
+}
+function logout() {
+  currentRole = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+
+const TAB_LABELS = {
+  dashboard: 'Главный экран',
+  incoming:  'Приход',
+  outgoing:  'Отгрузка',
+  settings:  'Настройки',
+};
+
+let activeTab = null;
+
+function renderNav() {
+  const nav = document.getElementById('main-nav');
+  nav.innerHTML = ROLES[currentRole].tabs.map(t =>
+    `<button onclick="showTab('${t}')" id="nav-${t}">${TAB_LABELS[t]}</button>`
+  ).join('');
+}
+
+function showTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('nav-' + tab);
+  if (btn) btn.classList.add('active');
+  const content = document.getElementById('main-content');
+  if (tab === 'dashboard') content.innerHTML = renderDashboard();
+  else if (tab === 'incoming') content.innerHTML = renderIncomingPage();
+  else if (tab === 'outgoing') content.innerHTML = renderOutgoingPage();
+  else if (tab === 'settings') content.innerHTML = renderSettings();
+  bindEvents(tab);
+}
+
+function refresh() { showTab(activeTab); }
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+
+function renderDashboard() {
+  const outgoing = getOutgoing();
+  const incoming = getIncoming();
+  const stock = getStock();
+
+  const totalInVol = incoming.reduce((s, r) => s + Number(r.volume), 0);
+  const totalOutVol = outgoing.reduce((s, r) => s + r.lines.reduce((a, l) => a + Number(l.volume), 0), 0);
+  const totalOutSum = outgoing.reduce((s, r) => s + Number(r.total_sum || 0), 0);
+  const totalCash = outgoing.filter(r => r.payment === 'Наличные').reduce((s, r) => s + Number(r.total_sum || 0), 0);
+  const totalBank = outgoing.filter(r => r.payment === 'Безналичный').reduce((s, r) => s + Number(r.total_sum || 0), 0);
+
+  const canViewFinance = ['director', 'accounting'].includes(currentRole);
+  const canViewStock = true;
+
+  let html = `<h2 style="font-size:18px;font-weight:700;margin-bottom:20px">${PLANT_NAME}</h2>`;
+
+  // Stats row
+  html += `<div class="stats-row">
+    <div class="stat-card">
+      <div class="s-label">Всего приход</div>
+      <div class="s-value">${formatNum(totalInVol)}</div>
+      <div class="s-sub">м³ / ${incoming.length} записей</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-label">Всего отгружено</div>
+      <div class="s-value">${formatNum(totalOutVol)}</div>
+      <div class="s-sub">м³ / ${outgoing.length} накладных</div>
+    </div>`;
+  if (canViewFinance) {
+    html += `
+    <div class="stat-card">
+      <div class="s-label">Выручка</div>
+      <div class="s-value">${formatNum(totalOutSum, 0)}</div>
+      <div class="s-sub">тнг</div>
+    </div>
+    <div class="stat-card">
+      <div class="s-label">Нал / Безнал</div>
+      <div class="s-value" style="font-size:16px">${formatNum(totalCash,0)} / ${formatNum(totalBank,0)}</div>
+      <div class="s-sub">тнг</div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // Stock table
+  html += `<div class="card">
+    <div class="card-title">Текущий остаток на складе</div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr>
+        <th>Размер</th>
+        ${CATEGORIES.map(c => `<th>${c}</th>`).join('')}
+        <th>Итого</th>
+      </tr></thead>
+      <tbody>`;
+
+  let totalStock = 0;
+  for (const size of SIZES) {
+    let rowTotal = 0;
+    const cells = CATEGORIES.map(cat => {
+      const v = getStockForSizeCat(size, cat);
+      rowTotal += v;
+      totalStock += v;
+      const cls = v < 0 ? 'style="color:var(--danger);font-weight:600"' : '';
+      return `<td ${cls}>${formatNum(v)}</td>`;
+    });
+    html += `<tr><td><strong>${size} мм</strong></td>${cells.join('')}<td><strong>${formatNum(rowTotal)}</strong></td></tr>`;
+  }
+
+  // Total row
+  const catTotals = CATEGORIES.map(cat => {
+    const v = SIZES.reduce((s, sz) => s + getStockForSizeCat(sz, cat), 0);
+    return `<td><strong>${formatNum(v)}</strong></td>`;
+  });
+  html += `<tr style="background:var(--gray-50)"><td><strong>Итого</strong></td>${catTotals.join('')}<td><strong>${formatNum(totalStock)}</strong></td></tr>`;
+  html += `</tbody></table></div></div>`;
+
+  // Outgoing history with filters
+  html += `<div class="card">
+    <div class="card-title">История отгрузок</div>
+    <div class="filters">
+      <div class="form-group"><label>Дата с</label><input type="date" id="f-from" onchange="applyFilters()"></div>
+      <div class="form-group"><label>Дата по</label><input type="date" id="f-to" onchange="applyFilters()"></div>
+      <div class="form-group"><label>Контрагент</label><input type="text" id="f-client" placeholder="Поиск..." oninput="applyFilters()"></div>
+      <div class="form-group"><label>Сектор</label>
+        <select id="f-sector" onchange="applyFilters()"><option value="">Все</option><option>B2B</option><option>B2C</option></select>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="clearFilters()">Сбросить</button>
+    </div>
+    <div id="outgoing-table-wrap">` + renderOutgoingTable(outgoing, canViewFinance) + `</div>
+  </div>`;
+
+  if (canViewFinance) {
+    // Financial summary by month
+    html += renderFinanceSummary(outgoing);
+  }
+
+  return html;
+}
+
+function renderOutgoingTable(rows, showFinance) {
+  if (!rows.length) return `<div class="empty-state">Нет данных об отгрузках</div>`;
+  return `<div class="table-wrap"><table>
+    <thead><tr>
+      <th>Дата</th><th>№ Накладной</th><th>Контрагент</th><th>Сектор</th>
+      <th>Товар</th><th>Объём, м³</th>
+      ${showFinance ? '<th>Сумма, тнг</th><th>Оплата</th>' : ''}
+      <th>Доставка</th><th>ОТК</th>
+    </tr></thead>
+    <tbody>
+    ${rows.map(r => {
+      const lines = r.lines || [];
+      const totalVol = lines.reduce((s, l) => s + Number(l.volume), 0);
+      const goodsDesc = lines.map(l => `${l.size}мм ${l.category} — ${formatNum(l.volume)} м³`).join('<br>');
+      return `<tr>
+        <td>${formatDate(r.date)}</td>
+        <td>${r.invoice_no || '—'}</td>
+        <td>${r.client || '—'}</td>
+        <td><span class="badge ${r.sector==='B2B'?'badge-blue':'badge-green'}">${r.sector||'—'}</span></td>
+        <td style="max-width:200px;font-size:12px">${goodsDesc}</td>
+        <td>${formatNum(totalVol)}</td>
+        ${showFinance ? `<td>${formatNum(r.total_sum||0, 0)}</td><td>${r.payment||'—'}</td>` : ''}
+        <td>${r.delivery||'—'}</td>
+        <td>${r.otk ? '✅' : '—'}</td>
+      </tr>`;
+    }).join('')}
+    </tbody></table></div>`;
+}
+
+function renderFinanceSummary(outgoing) {
+  if (!outgoing.length) return '';
+  const byMonth = {};
+  for (const r of outgoing) {
+    const m = (r.date || '').slice(0, 7);
+    if (!byMonth[m]) byMonth[m] = { total: 0, cash: 0, bank: 0, vol: 0 };
+    byMonth[m].total += Number(r.total_sum || 0);
+    byMonth[m].vol += (r.lines||[]).reduce((s,l) => s + Number(l.volume), 0);
+    if (r.payment === 'Наличные') byMonth[m].cash += Number(r.total_sum || 0);
+    else byMonth[m].bank += Number(r.total_sum || 0);
+  }
+  const months = Object.keys(byMonth).sort().reverse();
+  return `<div class="card">
+    <div class="card-title">Финансовый свод по месяцам</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Месяц</th><th>Объём, м³</th><th>Выручка, тнг</th><th>Наличные</th><th>Безналичный</th></tr></thead>
+      <tbody>
+      ${months.map(m => `<tr>
+        <td>${m}</td>
+        <td>${formatNum(byMonth[m].vol)}</td>
+        <td><strong>${formatNum(byMonth[m].total, 0)}</strong></td>
+        <td>${formatNum(byMonth[m].cash, 0)}</td>
+        <td>${formatNum(byMonth[m].bank, 0)}</td>
+      </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+function applyFilters() {
+  const from = document.getElementById('f-from')?.value;
+  const to = document.getElementById('f-to')?.value;
+  const client = (document.getElementById('f-client')?.value || '').toLowerCase();
+  const sector = document.getElementById('f-sector')?.value;
+
+  let rows = getOutgoing();
+  if (from) rows = rows.filter(r => r.date >= from);
+  if (to) rows = rows.filter(r => r.date <= to);
+  if (client) rows = rows.filter(r => (r.client || '').toLowerCase().includes(client));
+  if (sector) rows = rows.filter(r => r.sector === sector);
+
+  const canViewFinance = ['director', 'accounting'].includes(currentRole);
+  document.getElementById('outgoing-table-wrap').innerHTML = renderOutgoingTable(rows, canViewFinance);
+}
+
+function clearFilters() {
+  document.getElementById('f-from').value = '';
+  document.getElementById('f-to').value = '';
+  document.getElementById('f-client').value = '';
+  document.getElementById('f-sector').value = '';
+  applyFilters();
+}
+
+// ══════════════════════════════════════════
+// INCOMING (ПРИХОД)
+// ══════════════════════════════════════════
+
+function renderIncomingPage() {
+  const incoming = getIncoming();
+  const canDelete = currentRole === 'director';
+
+  let html = `<div class="card">
+    <div class="card-title">Добавить приход</div>
+    <div id="incoming-alert"></div>
+    <form id="incoming-form" onsubmit="submitIncoming(event)">
+
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Дата выпуска *</label>
+          <input type="date" name="date" value="${today()}" required>
+        </div>
+        <div class="form-group">
+          <label>Кол-во залитых форм *</label>
+          <input type="number" name="forms_count" step="1" min="0" required placeholder="0" oninput="inUpdateExpected()">
+        </div>
+        <div class="form-group">
+          <label>Расчётный объём (м³)</label>
+          <input type="text" id="in-expected-vol" readonly placeholder="—" style="background:var(--gray-50);color:var(--gray-600)">
+        </div>
+        <div class="form-group">
+          <label>Фактический объём (м³)</label>
+          <input type="text" id="in-actual-vol" readonly placeholder="—" style="background:var(--gray-50);color:var(--gray-600)">
+        </div>
+      </div>
+
+      <div style="font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:10px">
+        Позиции по размерам и категориям
+      </div>
+      <div id="in-lines-container"></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="inAddLine()">+ Добавить позицию</button>
+        <div id="in-diff-badge" style="font-size:13px"></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" onclick="inReset()">Очистить</button>
+        <button type="submit" class="btn btn-primary">Записать приход</button>
+      </div>
+    </form>
+  </div>`;
+
+  // History
+  html += `<div class="card">
+    <div class="card-title">История приходов</div>
+    ${incoming.length === 0 ? '<div class="empty-state">Нет данных</div>' : `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>Дата</th><th>Позиции (размер / категория / объём)</th>
+        <th>Факт, м³</th><th>Форм</th><th>Расчётный, м³</th><th>Откл., м³</th>
+        ${canDelete ? '<th></th>' : ''}
+      </tr></thead>
+      <tbody>
+      ${[...incoming].reverse().map(r => {
+        const lines = r.lines || (r.size ? [{ size: r.size, category: r.category, volume: r.volume }] : []);
+        const totalVol = lines.reduce((s, l) => s + Number(l.volume), 0);
+        const linesDesc = lines.map(l => `<span class="badge ${catBadge(l.category)}" style="margin-right:3px">${l.size}мм ${l.category}</span> ${formatNum(l.volume)} м³`).join('<br>');
+        const diff = totalVol - Number(r.expected_volume || 0);
+        const diffStr = r.forms_count ? (diff >= 0 ? '+' : '') + formatNum(diff) : '—';
+        const diffCls = r.forms_count && Math.abs(diff) > 0.001 ? 'style="color:var(--warning);font-weight:600"' : '';
+        return `<tr>
+          <td style="white-space:nowrap">${formatDate(r.date)}</td>
+          <td style="font-size:12px;line-height:1.8">${linesDesc}</td>
+          <td><strong>${formatNum(totalVol)}</strong></td>
+          <td>${r.forms_count || '—'}</td>
+          <td>${r.expected_volume ? formatNum(r.expected_volume) : '—'}</td>
+          <td ${diffCls}>${diffStr}</td>
+          ${canDelete ? `<td><button class="btn btn-danger btn-sm" onclick="deleteRec('incoming',${r.id})">Удалить</button></td>` : ''}
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>`}
+  </div>`;
+
+  return html;
+}
+
+function catBadge(cat) {
+  return { '1КАТ': 'badge-blue', '2КАТ': 'badge-green', '3КАТ': 'badge-yellow', 'Брак': 'badge-red' }[cat] || 'badge-gray';
+}
+
+// ── Incoming line items state ──
+let inLines = [{ size: '', category: '', volume: '' }];
+
+function inRenderLines() {
+  const container = document.getElementById('in-lines-container');
+  if (!container) return;
+  container.innerHTML = inLines.map((line, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 32px;gap:8px;margin-bottom:8px;align-items:end">
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Размер (мм)</label>' : ''}
+        <select onchange="inUpdateLine(${i},'size',this.value)">
+          <option value="">Размер...</option>
+          ${SIZES.map(s => `<option value="${s}" ${line.size==s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Категория</label>' : ''}
+        <select onchange="inUpdateLine(${i},'category',this.value)">
+          <option value="">Категория...</option>
+          ${CATEGORIES.map(c => `<option ${line.category===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Объём (м³)</label>' : ''}
+        <input type="number" step="0.001" min="0" placeholder="0.000" value="${line.volume}"
+          oninput="inUpdateLine(${i},'volume',this.value)">
+      </div>
+      <button type="button" class="li-remove" style="${i === 0 ? 'margin-top:20px' : ''}" onclick="inRemoveLine(${i})">✕</button>
+    </div>
+  `).join('');
+  inUpdateExpected();
+}
+
+function inAddLine() {
+  inLines.push({ size: '', category: '', volume: '' });
+  inRenderLines();
+}
+
+function inRemoveLine(i) {
+  if (inLines.length === 1) { inLines[0] = { size: '', category: '', volume: '' }; }
+  else inLines.splice(i, 1);
+  inRenderLines();
+}
+
+function inUpdateLine(i, field, val) {
+  inLines[i][field] = val;
+  inUpdateExpected();
+}
+
+function inUpdateExpected() {
+  const form = document.getElementById('incoming-form');
+  if (!form) return;
+  const forms = Number(form.querySelector('[name=forms_count]')?.value) || 0;
+  const settings = getSettings();
+  const expected = forms * settings.formVolume;
+
+  const actualVol = inLines.reduce((s, l) => s + (Number(l.volume) || 0), 0);
+  const diff = actualVol - expected;
+
+  const expEl = document.getElementById('in-expected-vol');
+  const actEl = document.getElementById('in-actual-vol');
+  const diffBadge = document.getElementById('in-diff-badge');
+
+  if (expEl) expEl.value = forms > 0 ? formatNum(expected) : '—';
+  if (actEl) actEl.value = actualVol > 0 ? formatNum(actualVol) : '—';
+
+  if (diffBadge) {
+    if (forms > 0 && actualVol > 0) {
+      const sign = diff >= 0 ? '+' : '';
+      const color = Math.abs(diff) < 0.001 ? 'var(--success)' : 'var(--warning)';
+      const icon = Math.abs(diff) < 0.001 ? '✅' : '⚠️';
+      diffBadge.innerHTML = `<span style="color:${color};font-weight:600">${icon} Отклонение: ${sign}${formatNum(diff)} м³</span>`;
+    } else {
+      diffBadge.innerHTML = '';
+    }
+  }
+}
+
+function inReset() {
+  inLines = [{ size: '', category: '', volume: '' }];
+  document.getElementById('incoming-alert').innerHTML = '';
+  const form = document.getElementById('incoming-form');
+  if (form) {
+    form.reset();
+    form.querySelector('[name=date]').value = today();
+  }
+  inRenderLines();
+}
+
+function submitIncoming(e) {
+  e.preventDefault();
+  const form = e.target;
+  const fd = new FormData(form);
+  const settings = getSettings();
+
+  const validLines = inLines.filter(l => l.size && l.category && Number(l.volume) > 0);
+  if (validLines.length === 0) {
+    document.getElementById('incoming-alert').innerHTML = `<div class="alert alert-error">❌ Добавьте хотя бы одну позицию с объёмом</div>`;
+    return;
+  }
+
+  const forms_count = Number(fd.get('forms_count'));
+  const expected_volume = forms_count * settings.formVolume;
+  const total_volume = validLines.reduce((s, l) => s + Number(l.volume), 0);
+  const diff = total_volume - expected_volume;
+
+  const rec = {
+    date: fd.get('date'),
+    forms_count,
+    expected_volume,
+    lines: validLines.map(l => ({ size: Number(l.size), category: l.category, volume: Number(l.volume) })),
+    total_volume,
+    diff,
+  };
+
+  addIncoming(rec);
+
+  const linesDesc = validLines.map(l => `${l.size}мм ${l.category} — ${formatNum(Number(l.volume))} м³`).join(', ');
+  let alertHtml = `<div class="alert alert-success">✅ Приход записан: ${linesDesc}. Итого: ${formatNum(total_volume)} м³</div>`;
+  if (forms_count > 0 && Math.abs(diff) > 0.001) {
+    const sign = diff > 0 ? '+' : '';
+    alertHtml += `<div class="alert alert-warning">⚠️ Расхождение: ${sign}${formatNum(diff)} м³ (расчёт по формам: ${formatNum(expected_volume)} м³)</div>`;
+  }
+  document.getElementById('incoming-alert').innerHTML = alertHtml;
+
+  inLines = [{ size: '', category: '', volume: '' }];
+  form.reset();
+  form.querySelector('[name=date]').value = today();
+  inRenderLines();
+  refresh();
+}
+
+// ══════════════════════════════════════════
+// OUTGOING (ОТГРУЗКА)
+// ══════════════════════════════════════════
+
+let outLines = [{ size: '', category: '', volume: '', price: '', amount: 0 }];
+
+function renderOutgoingPage() {
+  const outgoing = getOutgoing();
+  const canDelete = currentRole === 'director';
+
+  let html = `<div class="card">
+    <div class="card-title">Оформить отгрузку</div>
+    <div id="outgoing-alert"></div>
+    <form id="outgoing-form" onsubmit="submitOutgoing(event)">
+
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Дата *</label>
+          <input type="date" name="date" value="${today()}" required>
+        </div>
+        <div class="form-group">
+          <label>Месяц</label>
+          <input type="text" name="month" placeholder="Июнь 2026">
+        </div>
+        <div class="form-group">
+          <label>№ Накладной</label>
+          <input type="text" name="invoice_no" placeholder="НК-001">
+        </div>
+      </div>
+
+      <hr class="section-divider">
+      <div style="font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:12px">Клиент</div>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group span-2">
+          <label>Контрагент *</label>
+          <input type="text" name="client" required placeholder="Название компании / ФИО">
+        </div>
+        <div class="form-group">
+          <label>Сектор *</label>
+          <select name="sector" required>
+            <option value="">Выберите...</option>
+            <option>B2B</option>
+            <option>B2C</option>
+          </select>
+        </div>
+        <div class="form-group span-3">
+          <label>Адрес доставки</label>
+          <input type="text" name="address" placeholder="Улица, дом, город">
+        </div>
+      </div>
+
+      <hr class="section-divider">
+      <div style="font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:12px">Товарные позиции</div>
+      <div id="line-items-container"></div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="addLine()">+ Добавить позицию</button>
+
+      <div style="text-align:right;margin-top:12px;font-size:15px;font-weight:600;color:var(--gray-800)">
+        Итого: <span id="total-sum-display">0</span> тнг
+      </div>
+
+      <hr class="section-divider">
+      <div style="font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:12px">Финансы и логистика</div>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Форма оплаты *</label>
+          <select name="payment" required>
+            <option value="">Выберите...</option>
+            <option>Наличные</option>
+            <option>Безналичный</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Доставка</label>
+          <select name="delivery">
+            <option>Самовывоз</option>
+            <option>Доставка</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Гос. номер машины</label>
+          <input type="text" name="plate" placeholder="А001ВВ">
+        </div>
+      </div>
+
+      <hr class="section-divider">
+      <div style="font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:12px">Расходники (факт)</div>
+      <div class="form-grid" style="margin-bottom:16px">
+        <div class="form-group">
+          <label>Расход клея (кг)</label>
+          <input type="number" name="glue" step="0.1" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Расход поддонов (шт)</label>
+          <input type="number" name="pallet_out" step="1" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Возврат поддонов (шт)</label>
+          <input type="number" name="pallet_return" step="1" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <hr class="section-divider">
+      <div class="form-grid">
+        <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;padding-top:4px">
+          <input type="checkbox" name="otk" id="otk-check" style="width:auto">
+          <label for="otk-check" style="font-size:14px;cursor:pointer">ОТК — отметка отдела технического контроля</label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="reset" class="btn btn-secondary" onclick="resetOutgoing()">Очистить</button>
+        <button type="submit" class="btn btn-primary">Записать отгрузку</button>
+      </div>
+    </form>
+  </div>`;
+
+  html += `<div class="card">
+    <div class="card-title">История отгрузок</div>
+    ${outgoing.length === 0 ? '<div class="empty-state">Нет данных</div>' : `
+    <div class="table-wrap"><table>
+      <thead><tr>
+        <th>Дата</th><th>№</th><th>Контрагент</th><th>Сектор</th>
+        <th>Объём, м³</th><th>Сумма, тнг</th><th>Оплата</th><th>Доставка</th><th>ОТК</th>
+        ${canDelete ? '<th></th>' : ''}
+      </tr></thead>
+      <tbody>
+      ${[...outgoing].reverse().map(r => {
+        const vol = (r.lines||[]).reduce((s,l) => s + Number(l.volume), 0);
+        return `<tr>
+          <td>${formatDate(r.date)}</td>
+          <td>${r.invoice_no||'—'}</td>
+          <td>${r.client}</td>
+          <td><span class="badge ${r.sector==='B2B'?'badge-blue':'badge-green'}">${r.sector}</span></td>
+          <td>${formatNum(vol)}</td>
+          <td>${formatNum(r.total_sum||0, 0)}</td>
+          <td>${r.payment}</td>
+          <td>${r.delivery}</td>
+          <td>${r.otk ? '✅' : '—'}</td>
+          ${canDelete ? `<td><button class="btn btn-danger btn-sm" onclick="deleteRec('outgoing','${r.id}')">Удалить</button></td>` : ''}
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>`}
+  </div>`;
+
+  return html;
+}
+
+function renderLines() {
+  const container = document.getElementById('line-items-container');
+  if (!container) return;
+
+  container.innerHTML = outLines.map((line, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr 32px;gap:8px;margin-bottom:8px;align-items:end">
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Размер (мм)</label>' : ''}
+        <select onchange="updateLine(${i},'size',this.value)" required>
+          <option value="">Размер...</option>
+          ${SIZES.map(s => `<option value="${s}" ${line.size==s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Категория</label>' : ''}
+        <select onchange="updateLine(${i},'category',this.value)" required>
+          <option value="">Категория...</option>
+          ${CATEGORIES.map(c => `<option ${line.category===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Объём (м³)</label>' : ''}
+        <input type="number" step="0.001" min="0" placeholder="0.000" value="${line.volume}"
+          onchange="updateLine(${i},'volume',this.value)" oninput="updateLine(${i},'volume',this.value)">
+      </div>
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Цена за м³</label>' : ''}
+        <input type="number" step="1" min="0" placeholder="0" value="${line.price}"
+          onchange="updateLine(${i},'price',this.value)" oninput="updateLine(${i},'price',this.value)">
+      </div>
+      <div class="form-group" style="margin:0">
+        ${i === 0 ? '<label>Сумма</label>' : ''}
+        <input type="text" readonly value="${line.amount ? formatNum(line.amount, 0) : ''}">
+      </div>
+      <button type="button" class="li-remove" style="${i === 0 ? 'margin-top:20px' : ''}" onclick="removeLine(${i})">✕</button>
+    </div>
+  `).join('');
+
+  updateTotalDisplay();
+}
+
+function addLine() {
+  outLines.push({ size: '', category: '', volume: '', price: '', amount: 0 });
+  renderLines();
+}
+
+function removeLine(i) {
+  if (outLines.length === 1) { outLines[0] = { size: '', category: '', volume: '', price: '', amount: 0 }; }
+  else outLines.splice(i, 1);
+  renderLines();
+}
+
+function updateLine(i, field, val) {
+  outLines[i][field] = val;
+  const vol = Number(outLines[i].volume) || 0;
+  const price = Number(outLines[i].price) || 0;
+  outLines[i].amount = vol * price;
+  renderLines();
+}
+
+function updateTotalDisplay() {
+  const total = outLines.reduce((s, l) => s + (l.amount || 0), 0);
+  const el = document.getElementById('total-sum-display');
+  if (el) el.textContent = formatNum(total, 0);
+}
+
+function resetOutgoing() {
+  outLines = [{ size: '', category: '', volume: '', price: '', amount: 0 }];
+  document.getElementById('outgoing-alert').innerHTML = '';
+  setTimeout(() => renderLines(), 50);
+}
+
+function submitOutgoing(e) {
+  e.preventDefault();
+  const form = e.target;
+  const fd = new FormData(form);
+
+  // Validate lines
+  const validLines = outLines.filter(l => l.size && l.category && l.volume);
+  if (validLines.length === 0) {
+    document.getElementById('outgoing-alert').innerHTML = `<div class="alert alert-error">❌ Добавьте хотя бы одну товарную позицию</div>`;
+    return;
+  }
+
+  // Check stock
+  let stockWarnings = [];
+  for (const line of validLines) {
+    const available = getStockForSizeCat(line.size, line.category);
+    if (Number(line.volume) > available) {
+      stockWarnings.push(`${line.size}мм ${line.category}: отгружаем ${formatNum(line.volume)} м³, доступно ${formatNum(available)} м³`);
+    }
+  }
+
+  const total_sum = validLines.reduce((s, l) => s + (l.amount || 0), 0);
+
+  const rec = {
+    date: fd.get('date'),
+    month: fd.get('month'),
+    invoice_no: fd.get('invoice_no'),
+    client: fd.get('client'),
+    sector: fd.get('sector'),
+    address: fd.get('address'),
+    lines: validLines,
+    total_sum,
+    payment: fd.get('payment'),
+    delivery: fd.get('delivery'),
+    plate: fd.get('plate'),
+    glue: fd.get('glue'),
+    pallet_out: fd.get('pallet_out'),
+    pallet_return: fd.get('pallet_return'),
+    otk: fd.get('otk') === 'on',
+  };
+
+  addOutgoing(rec);
+
+  let alertHtml = `<div class="alert alert-success">✅ Отгрузка записана: ${rec.client}, ${formatNum(total_sum, 0)} тнг</div>`;
+  if (stockWarnings.length) {
+    alertHtml += `<div class="alert alert-warning">⚠️ Остаток ушёл в минус:<br>${stockWarnings.join('<br>')}</div>`;
+  }
+  document.getElementById('outgoing-alert').innerHTML = alertHtml;
+
+  form.reset();
+  form.querySelector('[name=date]').value = today();
+  outLines = [{ size: '', category: '', volume: '', price: '', amount: 0 }];
+  renderLines();
+  refresh();
+}
+
+function deleteRec(type, id) {
+  if (!confirm('Удалить запись?')) return;
+  id = Number(id);
+  if (type === 'incoming') deleteIncoming(id);
+  else deleteOutgoing(id);
+  refresh();
+}
+
+// ══════════════════════════════════════════
+// SETTINGS
+// ══════════════════════════════════════════
+
+function renderSettings() {
+  const s = getSettings();
+  return `<div class="card">
+    <div class="card-title">Настройки</div>
+    <form id="settings-form" onsubmit="saveSettingsForm(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Объём одной формы (м³)</label>
+          <input type="number" name="formVolume" step="0.001" min="0.001" value="${s.formVolume}" required>
+          <span style="font-size:11px;color:var(--gray-500)">Используется для контроля приходного объёма</span>
+        </div>
+        <div class="form-group">
+          <label>Завод</label>
+          <input type="text" value="${PLANT_NAME}" readonly>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+      </div>
+      <div id="settings-alert" style="margin-top:12px"></div>
+    </form>
+
+    <hr class="section-divider">
+    <div style="font-weight:600;font-size:13px;color:var(--gray-700);margin-bottom:12px">Управление данными</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="exportData()">📥 Экспорт данных (JSON)</button>
+      <button class="btn btn-secondary" onclick="importData()">📤 Импорт данных (JSON)</button>
+      <button class="btn btn-danger" onclick="clearAllData()">🗑️ Очистить все данные</button>
+    </div>
+  </div>`;
+}
+
+function saveSettingsForm(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  saveSettings({ formVolume: Number(fd.get('formVolume')) });
+  document.getElementById('settings-alert').innerHTML = `<div class="alert alert-success">✅ Настройки сохранены</div>`;
+}
+
+function exportData() {
+  const data = {
+    incoming: getIncoming(),
+    outgoing: getOutgoing(),
+    settings: getSettings(),
+    exported_at: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sklad_gazoblock_${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!confirm('Это перезапишет все текущие данные. Продолжить?')) return;
+        if (data.incoming) setData('incoming', data.incoming);
+        if (data.outgoing) setData('outgoing', data.outgoing);
+        if (data.settings) setData('settings', data.settings);
+        alert('✅ Данные импортированы');
+        refresh();
+      } catch { alert('❌ Ошибка чтения файла'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function clearAllData() {
+  if (!confirm('Удалить ВСЕ данные? Это действие необратимо.')) return;
+  if (!confirm('Вы уверены? Все данные о приходах, отгрузках будут удалены.')) return;
+  localStorage.removeItem('incoming');
+  localStorage.removeItem('outgoing');
+  refresh();
+}
+
+// ══════════════════════════════════════════
+// BIND EVENTS AFTER RENDER
+// ══════════════════════════════════════════
+
+function bindEvents(tab) {
+  if (tab === 'outgoing') {
+    outLines = [{ size: '', category: '', volume: '', price: '', amount: 0 }];
+    setTimeout(() => renderLines(), 0);
+  }
+  if (tab === 'incoming') {
+    inLines = [{ size: '', category: '', volume: '' }];
+    setTimeout(() => inRenderLines(), 0);
+  }
+}
+</script>
+</body>
+</html>
